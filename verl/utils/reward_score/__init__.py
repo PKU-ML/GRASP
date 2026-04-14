@@ -88,7 +88,6 @@ def default_compute_score(
             res = prime_code.compute_score(solution_str, ground_truth, continuous=True)
     elif data_source in ["hiyouga/geometry3k"]:
         from . import geo3k
-
         res = geo3k.compute_score(solution_str, ground_truth)
     elif data_source in [
         "searchR1_nq",
@@ -102,9 +101,17 @@ def default_compute_score(
         from . import search_r1_like_qa_em
 
         res = search_r1_like_qa_em.compute_score(solution_str, ground_truth)
-
+    elif data_source.lower() in ["grasp"]:
+        from . import graph_classification
+        res = graph_classification.compute_score(solution_str, ground_truth)
+    elif data_source.lower() in ['erdos', 'hard_erdos']:
+        from . import erdos
+        res = erdos.compute_score(solution_str, ground_truth, extra_info)
+    elif data_source.lower() == 'real_erdos':
+        from . import real_erdos
+        res = real_erdos.compute_score(solution_str, ground_truth, extra_info)
     else:
-        raise NotImplementedError(f"Reward function is not implemented for {data_source=}")
+        raise NotImplementedError(f"Reward function is not implemented for {data_source}")
 
     if isinstance(res, dict):
         return res

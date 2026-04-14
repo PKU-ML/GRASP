@@ -38,7 +38,10 @@ class NaiveRewardManager(RewardManagerBase):
         response_length = response_ids.shape[-1]
         valid_response_length = data_item.batch["attention_mask"][-response_length:].sum()
         valid_response_ids = response_ids[:valid_response_length]
-
+        
+        # print("--------"*10)
+        # print(data_item.non_tensor_batch)
+        # print('---------'*10)
         data_source = data_item.non_tensor_batch["data_source"]
         ground_truth = data_item.non_tensor_batch["reward_model"]["ground_truth"]
         extra_info = data_item.non_tensor_batch.get("extra_info", {})

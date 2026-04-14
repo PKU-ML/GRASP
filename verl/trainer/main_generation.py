@@ -17,6 +17,17 @@ Generate responses given a dataset of prompts
 
 import os
 
+# CRITICAL: Set RAY_DISABLE_FAULTHANDLER BEFORE importing ray to prevent memory allocation errors
+os.environ["RAY_DISABLE_FAULTHANDLER"] = "1"
+
+# MONKEY PATCH: Force disable faulthandler to prevent OSError: [Errno 12] Cannot allocate memory
+import faulthandler
+if hasattr(faulthandler, 'enable'):
+    def _fake_enable(*args, **kwargs):
+        pass
+    faulthandler.enable = _fake_enable
+
+    
 import hydra
 import numpy as np
 import ray

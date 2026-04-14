@@ -18,6 +18,17 @@ Note that we don't combine the main with ray_trainer as ray_trainer is used by o
 import os
 import socket
 
+os.environ["RAY_DISABLE_FAULTHANDLER"] = "1"
+
+# MONKEY PATCH: Force disable faulthandler to prevent OSError: [Errno 12] Cannot allocate memory
+# This overrides Ray's internal calls to faulthandler.enable()
+import faulthandler
+if hasattr(faulthandler, 'enable'):
+    def _fake_enable(*args, **kwargs):
+        pass
+    faulthandler.enable = _fake_enable
+
+    
 import hydra
 import ray
 from omegaconf import OmegaConf
@@ -65,12 +76,23 @@ def run_ppo(config, task_runner_class=None) -> None:
         ray_init_kwargs = config.ray_kwargs.get("ray_init", {})
         runtime_env_kwargs = ray_init_kwargs.get("runtime_env", {})
 
+        # if config.transfer_queue.enable:
+            # Add runtime environment variables for transfer queue
+            # runtime_env_vars = runtime_env_kwargs.get("env_vars", {})
+            # runtime_env_vars["TRANSFER_QUEUE_ENABLE"] = "1"
+            # runtime_env_kwargs["env_vars"] = runtime_env_vars
+
+        runtime_env_vars = runtime_env_kwargs.get("env_vars", {})
         if config.transfer_queue.enable:
             # Add runtime environment variables for transfer queue
-            runtime_env_vars = runtime_env_kwargs.get("env_vars", {})
+            # runtime_env_vars = runtime_env_kwargs.get("env_vars", {})
             runtime_env_vars["TRANSFER_QUEUE_ENABLE"] = "1"
-            runtime_env_kwargs["env_vars"] = runtime_env_vars
+            # runtime_env_kwargs["env_vars"] = runtime_env_vars
 
+        # CRITICAL: Propagate disable faulthandler to all workers to prevent memory errors
+        runtime_env_vars["RAY_DISABLE_FAULTHANDLER"] = "1"
+        runtime_env_kwargs["env_vars"] = runtime_env_vars        
+        
         runtime_env = OmegaConf.merge(default_runtime_env, runtime_env_kwargs)
         ray_init_kwargs = OmegaConf.create({**ray_init_kwargs, "runtime_env": runtime_env})
         print(f"ray init kwargs: {ray_init_kwargs}")

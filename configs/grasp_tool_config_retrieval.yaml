@@ -1,0 +1,22 @@
+tools:
+  - class_name: "verl.tools.graph_query_tool_cached.GraphQueryToolCached"
+    config: 
+      type: native
+    tool_schema:
+      type: "function"
+      function:
+        name: "query_neighbor_information"
+        description: "Retrieves information about the neighbors of a specified node within a graph structure. This function allows you to query up to 'k' hops away from the given node, using a specific dataset name."
+        parameters:
+          type: "object"
+          properties:
+            node_index:
+              type: "integer"
+              description: "The unique index identifier of the node whose neighbors you want to query."
+            dataset_name:
+              type: "string"
+              description: "The dataset name or database from which the node's neighbor information will be retrieved."
+            k:
+              type: "integer"
+              description: "The number of hops away from the node to include in the query. A '1-hop' query will return direct neighbors, a '2-hop' will include neighbors of neighbors, etc. NOTE: for data from arxiv, k should be less than 3 to avoid out-of-memory."
+          required: ["node_index", "dataset_name", "k"]

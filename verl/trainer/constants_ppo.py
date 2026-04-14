@@ -31,6 +31,9 @@ PPO_RAY_RUNTIME_ENV = {
         # https://docs.vllm.ai/en/latest/usage/troubleshooting.html?h=nccl_cumem_enable#known-issues
         # https://github.com/vllm-project/vllm/blob/c6b0a7d3ba03ca414be1174e9bd86a97191b7090/vllm/worker/worker_base.py#L445
         "NCCL_CUMEM_ENABLE": "0",
+        # Disable faulthandler to avoid memory allocation errors during Ray initialization
+        # See: https://github.com/ray-project/ray/issues/20971
+        "RAY_DISABLE_FAULTHANDLER": "1",
     },
 }
 
@@ -48,7 +51,14 @@ def get_ppo_ray_runtime_env():
         "env_vars": PPO_RAY_RUNTIME_ENV["env_vars"].copy(),
         **({"working_dir": None} if working_dir is None else {}),
     }
+    # for key in list(runtime_env["env_vars"].keys()):
+    #     if os.environ.get(key) is not None:
+    #       runtime_env["env_vars"].pop(key, None)
+    
+    # Always keep RAY_DISABLE_FAULTHANDLER in runtime_env to ensure it's set in all Ray workers
+    # even if it's already set in the main process
+    preserve_keys = {"RAY_DISABLE_FAULTHANDLER"}
     for key in list(runtime_env["env_vars"].keys()):
-        if os.environ.get(key) is not None:
+        if os.environ.get(key) is not None and key not in preserve_keys:
             runtime_env["env_vars"].pop(key, None)
     return runtime_env

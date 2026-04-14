@@ -1,0 +1,66 @@
+# G2工具配置（带奖励机制）
+# 
+# 该配置文件使用带奖励机制的工具包装类，鼓励模型使用工具：
+# - 工具调用格式正确：+0.05
+# - 工具执行成功：+0.1
+# - 根据执行结果质量：额外 +0.05 到 +0.15
+#
+# 使用方法：
+# 在训练脚本中将 tool_config_path 指向此文件：
+# actor_rollout_ref.rollout.multi_turn.tool_config_path="configs/g2_tool_config_with_reward.yaml"
+
+tools:
+  - class_name: "verl.tools.graph_query_tool_with_rewards.GraphQueryToolCachedWithReward"
+    config: 
+      type: native
+      # 奖励机制配置
+      format_correct_reward: 0.05      # 格式正确的奖励
+      execution_success_reward: 0.1    # 执行成功的奖励
+      error_penalty: -0.02              # 执行错误的惩罚
+      # 底层工具配置（传递给 GraphQueryToolCached）
+      parent_dir: "/mnt/dolphinfs/ssd_pool/docker/user/hadoop-ai-search/guoxiaojun07/datasets/taglas"
+      train_dir: "/mnt/dolphinfs/ssd_pool/docker/user/hadoop-ai-search/guoxiaojun07/datasets/G2"
+      enable_cache: true
+    tool_schema:
+      type: "function"
+      function:
+        name: "query_neighbor_information"
+        description: "Retrieves information about the neighbors of a specified node within a graph structure. This function allows you to query up to 'k' hops away from the given node, using a specific dataset name."
+        parameters:
+          type: "object"
+          properties:
+            node_index:
+              type: "integer"
+              description: "The unique index identifier of the node whose neighbors you want to query."
+            dataset_name:
+              type: "string"
+              description: "The dataset name or database from which the node's neighbor information will be retrieved."
+            k:
+              type: "integer"
+              description: "The number of hops away from the node to include in the query. A '1-hop' query will return direct neighbors, a '2-hop' will include neighbors of neighbors, etc. NOTE: for data from arxiv, k should be less than 3 to avoid out-of-memory."
+          required: ["node_index", "dataset_name", "k"]
+
+  - class_name: "verl.tools.code_execution_tool_with_rewards.CodeExecutionToolWithReward"
+    config:
+      type: native
+      # 奖励机制配置
+      format_correct_reward: 0.0      # 格式正确的奖励
+      execution_success_reward: 0.0   # 执行成功的奖励
+      error_penalty: 0.0            # 执行错误的惩罚
+      # 底层工具配置（传递给 CodeExecutionTool）
+      timeout: 100
+      return_var: "result"
+      enable_strict_isolation: true
+      restrict_builtins: true
+    tool_schema:
+      type: "function"
+      function:
+        name: "execute_code"
+        description: "Execute the given code and return the results. The code will be executed using Python's `exec()` function in an isolated environment. \n\n**Requirements:**\n\t1. Code must be self-contained and executable\n\t2.Standard library imports are available, and include all necessary imports at the top.\n\t3.Use variable assignments to store results (not print statements).\n\t4. **MANDATORY**: Assign the final result to a variable named `result`. This variable will be used to extract the execution result.\n"
+        parameters:
+          type: "object"
+          properties:
+            code_string:
+              type: "string"
+              description: "The string of Python code to be executed"
+          required: ["code_string"]

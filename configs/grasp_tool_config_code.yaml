@@ -1,0 +1,18 @@
+tools:
+  - class_name: "verl.tools.code_execution_tool.CodeExecutionTool"
+    config:
+      type: native
+      timeout: 10
+      return_var: "result"
+    tool_schema:
+      type: "function"
+      function:
+        name: "execute_code"
+        description: "Execute the given code and return the results. The code will be executed using Python's `exec()` function in an isolated environment. \n\n**Requirements:**\n\t1. Code must be self-contained and executable\n\t2.Standard library imports are available, and include all necessary imports at the top.\n\t3.Use variable assignments to store results (not print statements).\n\t4. **MANDATORY**: Assign the final result to a variable named `result`. This variable will be used to extract the execution result.\n"
+        parameters:
+          type: "object"
+          properties:
+            code_string:
+              type: "string"
+              description: "The string of Python code to be executed"
+          required: ["code_string"]

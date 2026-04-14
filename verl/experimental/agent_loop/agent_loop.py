@@ -703,8 +703,18 @@ class AgentLoopWorkerBase:
                 },
                 batch_size=1,
             )
+            # Safely convert kwargs values to numpy arrays, handling complex nested structures
+            def safe_to_array(v):
+                try:
+                    # Try to create a regular array first
+                    return np.array([v])
+                except (ValueError, TypeError):
+                    # For complex nested structures (e.g., irregular nested lists), use object dtype
+                    return np.array([v], dtype=object)
+                
             non_tensor_batch = {
-                **{k: np.array([v]) for k, v in kwargs.items()},
+                **{k: safe_to_array(v) for k, v in kwargs.items()},
+                # **{k: np.array([v]) for k, v in kwargs.items()},
                 "__num_turns__": np.array([output.num_turns]),
                 "tool_extra_fields": np.array([output.extra_fields], dtype=object),
             }
