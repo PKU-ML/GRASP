@@ -262,7 +262,7 @@ pyparsing==3.2.3
 pyproject_hooks==1.2.0
 pyre-extensions==0.0.32
 pytest==3.10.1
-pytest-cov==6.1.1
+pytest-cov==7.1.0
 pytest-mock==3.14.0
 pytest-random-order==1.1.1
 python-dateutil==2.9.0.post0
