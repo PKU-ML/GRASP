@@ -1,5 +1,5 @@
 <p align="center">
-  <img src=logo-new.png alt="G1 Logo" width="250">
+  <img src=logo-new.png alt="GRASP Logo" width="250">
 </p>
 
 # GRASP: Graph Reasoning via Agentic Solving and Probing of LLMs
@@ -9,10 +9,10 @@
 <a target="_blank" href="#">
 <img style="height:22pt" src="https://img.shields.io/badge/-Code-green?style=flat&logo=github"></a>
 
-<a target="_blank" href="https://huggingface.co/collections/PKU-ML/g1-683d659e992794fc99618cf2">
+<a target="_blank" href="https://huggingface.co/PKU-ML/GRASP-4B">
 <img style="height:22pt" src="https://img.shields.io/badge/-🤗%20Models-red?style=flat"></a>
 
-<a target="_blank" href="https://huggingface.co/datasets/PKU-ML/Erdos">
+<a target="_blank" href="https://huggingface.co/datasets/PKU-ML/GRASP">
 <img style="height:22pt" src="https://img.shields.io/badge/-🤗%20Dataset-blue?style=flat"></a>
 
 <br>
@@ -126,7 +126,7 @@ bash install_vllm_sglang_mcore.sh
 USE_MEGATRON=0 bash install_vllm_sglang_mcore.sh
 ```
 
-If you encounter any issues during installation, please refer to the [Installation Guide](https://verl.readthedocs.io/en/latest/start/install.html#) provided by Verl. If problems persist, don’t hesitate to [report them to us](https://github.com/PKU-ML/G1/issues).
+If you encounter any issues during installation, please refer to the [Installation Guide](https://verl.readthedocs.io/en/latest/start/install.html#) provided by Verl. If problems persist, don’t hesitate to [report them to us](https://github.com/PKU-ML/GRASP/issues).
 
 **4.** Install torch-geometric packages following the official guidance of [pyg](https://pytorch-geometric.readthedocs.io/en/latest/install/installation.html). For example, for cuda12.6 and torch 2.8, please run:
 
